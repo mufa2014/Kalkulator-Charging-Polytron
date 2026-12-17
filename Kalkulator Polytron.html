@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalkulator Pengecasan - Polytron Fox-R & Fox 350</title>
+  <style>
+    :root {
+      --bg-body: #0b1120;
+      --bg-card: #131c31;
+      --bg-input: #1e293b;
+      --border-color: #334155;
+      --primary: #0ea5e9;
+      --primary-hover: #0284c7;
+      --accent: #38bdf8;
+      --success: #10b981;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --danger-border: rgba(239, 68, 68, 0.4);
+      --danger-text: #fca5a5;
+      --result-bg: rgba(14, 165, 233, 0.08);
+      --result-border: rgba(56, 189, 248, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 440px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(14, 165, 233, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      margin-bottom: 10px;
+    }
+
+    .header h1 {
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .header p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Pilihan Tipe Motor */
+    .motor-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background-color: var(--bg-body);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      margin-bottom: 18px;
+    }
+
+    .motor-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 10px 8px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .motor-btn.active {
+      background-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(14, 165, 233, 0.35);
+    }
+
+    /* Form Group */
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+
+    .form-group label,
+    .form-row-2 label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+    }
+
+    .select-wrapper {
+      position: relative;
+    }
+
+    select,
+    input[type="number"],
+    input[type="time"] {
+      width: 100%;
+      appearance: none;
+      -webkit-appearance: none;
+      background-color: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14.5px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    select {
+      padding-right: 36px;
+      cursor: pointer;
+    }
+
+    input[type="time"] {
+      color-scheme: dark;
+    }
+
+    select:focus,
+    input[type="number"]:focus,
+    input[type="time"]:focus {
+      border-color: var(--primary);
+    }
+
+    .select-arrow {
+      position: absolute;
+      right: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    .custom-ampere-wrap {
+      display: none;
+      margin-top: 10px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    /* Input Tarif PLN dengan Prefix & Suffix */
+    .currency-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .currency-prefix {
+      position: absolute;
+      left: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .currency-suffix {
+      position: absolute;
+      right: 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .currency-input-wrap input {
+      padding-left: 38px;
+      padding-right: 56px;
+    }
+
+    .preset-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .pill-btn {
+      background-color: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--primary);
+      color: var(--accent);
+    }
+
+    .time-input-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-now {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--accent);
+      border-radius: 12px;
+      padding: 0 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .btn-now:hover {
+      border-color: var(--primary);
+      background-color: rgba(14, 165, 233, 0.12);
+    }
+
+    .btn-hitung {
+      width: 100%;
+      background: linear-gradient(135deg, var(--primary), #0284c7);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      margin-top: 4px;
+      transition: transform 0.1s ease, opacity 0.2s ease;
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.3);
+    }
+
+    .btn-hitung:hover {
+      opacity: 0.95;
+    }
+
+    .btn-hitung:active {
+      transform: scale(0.98);
+    }
+
+    /* Pesan Error */
+    .alert-error {
+      display: none;
+      margin-top: 16px;
+      padding: 12px 14px;
+      background-color: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      border-radius: 12px;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    /* Kotak Hasil */
+    .result-box {
+      display: none;
+      margin-top: 20px;
+      padding: 18px 16px;
+      background-color: var(--result-bg);
+      border: 1px solid var(--result-border);
+      border-radius: 16px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .result-header {
+      text-align: center;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+      margin-bottom: 14px;
+    }
+
+    .result-label {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .result-time {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.5px;
+      margin-bottom: 4px;
+    }
+
+    .result-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* Grid Detail Hasil */
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stat-card {
+      background-color: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(51, 65, 85, 0.8);
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+
+    .stat-card.full-width {
+      grid-column: span 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stat-title {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-card.full-width .stat-title {
+      margin-bottom: 0;
+    }
+
+    .stat-value {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .stat-value.highlight {
+      color: var(--accent);
+    }
+
+    .stat-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .btn-copy {
+      width: 100%;
+      background-color: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-copy:hover {
+      border-color: var(--primary);
+      color: var(--accent);
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="header">
+      <div class="badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        </svg>
+        POLYTRON EV
+      </div>
+      <h1>Kalkulator Pengecasan</h1>
+      <p>Estimasi waktu, jam selesai & jarak tempuh</p>
+    </div>
+
+    <!-- Pilihan Model Motor -->
+    <div class="motor-selector" role="group" aria-label="Pilih Tipe Motor">
+      <button type="button" class="motor-btn active" data-motor="fox-r" onclick="pilihMotor(this)">
+        Polytron Fox-R
+      </button>
+      <button type="button" class="motor-btn" data-motor="fox-350" onclick="pilihMotor(this)">
+        Polytron Fox 350
+      </button>
+    </div>
+
+    <!-- Input Dropdown Kapasitas Charger -->
+    <div class="form-group">
+      <label for="kapasitasCharger">Kapasitas Charger (Ampere)</label>
+      <div class="select-wrapper">
+        <select id="kapasitasCharger" onchange="ubahCharger()">
+          <option value="5">5A (5,4 menit / 1%)</option>
+          <option value="10" selected>10A - Bawaan (2,7 menit / 1%)</option>
+          <option value="15">15A (1,8 menit / 1%)</option>
+          <option value="20">20A (1,35 menit / 1%)</option>
+          <option value="25">25A (1,08 menit / 1%)</option>
+          <option value="30">30A (0,9 menit / 1%)</option>
+          <option value="custom">Custom Ampere...</option>
+        </select>
+        <span class="select-arrow">▼</span>
+      </div>
+      <div id="customAmpereWrap" class="custom-ampere-wrap">
+        <input
+          type="number"
+          id="customAmpereInput"
+          placeholder="Masukkan arus charger (Contoh: 12 atau 18)"
+          min="1"
+          max="100"
+          step="0.5"
+          oninput="jikaHasilTampilHitungUlang()"
+        />
+      </div>
+    </div>
+
+    <!-- Baris 2 Kolom: Sisa Baterai & Target Baterai -->
+    <div class="form-row-2">
+      <div>
+        <label for="sisaBaterai">Sisa Baterai (%)</label>
+        <div class="select-wrapper">
+          <select id="sisaBaterai" onchange="jikaHasilTampilHitungUlang()"></select>
+          <span class="select-arrow">▼</span>
+        </div>
+      </div>
+
+      <div>
+        <label for="targetBaterai">Target Cas (%)</label>
+        <div class="select-wrapper">
+          <select id="targetBaterai" onchange="jikaHasilTampilHitungUlang()"></select>
+          <span class="select-arrow">▼</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input Jam Mulai Cas -->
+    <div class="form-group">
+      <label for="jamMulai">Jam Mulai Pengecasan</label>
+      <div class="time-input-group">
+        <input type="time" id="jamMulai" onchange="jikaHasilTampilHitungUlang()" />
+        <button type="button" class="btn-now" onclick="setJamSekarang(true)">Sekarang</button>
+      </div>
+    </div>
+
+    <!-- Input Mode Berkendara (Estimasi Jarak) -->
+    <div class="form-group">
+      <label for="modeBerkendara">Mode Berkendara (Estimasi Jarak)</label>
+      <div class="select-wrapper">
+        <select id="modeBerkendara" onchange="jikaHasilTampilHitungUlang()">
+          <option value="1.3">Eco / Santai (~1,3 km / 1% • Max ~130 km)</option>
+          <option value="1.1" selected>Normal / Harian (~1,1 km / 1% • Max ~110 km)</option>
+          <option value="0.9">Sport / Kencang (~0,9 km / 1% • Max ~90 km)</option>
+        </select>
+        <span class="select-arrow">▼</span>
+      </div>
+    </div>
+
+    <!-- Input Manual Tarif Listrik PLN -->
+    <div class="form-group">
+      <label for="tarifPln">Tarif Listrik PLN (Isi Manual)</label>
+      <div class="currency-input-wrap">
+        <span class="currency-prefix">Rp</span>
+        <input
+          type="number"
+          id="tarifPln"
+          value="1445"
+          min="0"
+          step="1"
+          placeholder="Contoh: 1445"
+          oninput="simpanDanHitungTarif()"
+        />
+        <span class="currency-suffix">/ kWh</span>
+      </div>
+      <div class="preset-pills" aria-label="Pintasan Tarif Umum">
+        <button type="button" class="pill-btn" onclick="setTarifPreset(0)">Gratis (0)</button>
+        <button type="button" class="pill-btn" onclick="setTarifPreset(605)">900VA: 605</button>
+        <button type="button" class="pill-btn" onclick="setTarifPreset(1352)">900VA Non: 1.352</button>
+        <button type="button" class="pill-btn" onclick="setTarifPreset(1445)">1300VA+: 1.445</button>
+        <button type="button" class="pill-btn" onclick="setTarifPreset(2466)">SPKLU: 2.466</button>
+      </div>
+    </div>
+
+    <!-- Tombol Hitung -->
+    <button type="button" class="btn-hitung" onclick="hitungPengecasan()">
+      Hitung Pengecasan
+    </button>
+
+    <!-- Notifikasi Validasi -->
+    <div id="errorBox" class="alert-error"></div>
+
+    <!-- Output Hasil -->
+    <div id="resultBox" class="result-box">
+      <div class="result-header">
+        <div class="result-label" id="resultMotorTitle">Polytron Fox-R • Charger 10A</div>
+        <div class="result-time" id="hasilWaktu">0 Jam 0 Menit</div>
+        <div class="result-sub" id="hasilDetail">Pengisian +0% (0 menit)</div>
+      </div>
+
+      <div class="result-grid">
+        <div class="stat-card">
+          <div class="stat-title">Estimasi Selesai</div>
+          <div class="stat-value highlight" id="hasilJamSelesai">--:--</div>
+          <div class="stat-note" id="hasilKetHari">Mulai pukul --:--</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-title">Estimasi Jarak</div>
+          <div class="stat-value" id="hasilJarakTarget">±0 km</div>
+          <div class="stat-note" id="hasilJarakTambah">Bertambah +0 km</div>
+        </div>
+
+        <div class="stat-card full-width">
+          <div>
+            <div class="stat-title">Estimasi Daya & Biaya Listrik</div>
+            <div class="stat-note" id="hasilKetTarif">Asumsi baterai 3,74 kWh • Tarif Rp 1.445/kWh</div>
+          </div>
+          <div style="text-align: right; flex-shrink: 0;">
+            <div class="stat-value" id="hasilBiaya">Rp 0</div>
+            <div class="stat-note" id="hasilKwh">+0,00 kWh</div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-copy" id="btnCopy" onclick="salinRingkasan()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        Salin Ringkasan Hasil
+      </button>
+    </div>
+
+    <div class="footer-note" id="footerNote">
+      Charger 10A: 1% = 2,7 menit (Acuan 10A = 2,7 menit)
+    </div>
+  </div>
+
+  <script>
+    // Konfigurasi dasar motor (Acuan: 10A = 2.7 menit/1% -> 27 Ampere-menit per 1%)
+    // Kapasitas baterai nominal 72V 52Ah (~3.74 kWh), daya input PLN ~4.15 kWh (0-100%)
+    const KONFIGURASI_MOTOR = {
+      "fox-r": {
+        nama: "Polytron Fox-R",
+        ampereMenitPerPersen: 27,
+        kwhPlnPerPersen: 0.0415
+      },
+      "fox-350": {
+        nama: "Polytron Fox 350",
+        ampereMenitPerPersen: 27,
+        kwhPlnPerPersen: 0.0415
+      }
+    };
+
+    const STORAGE_KEY_TARIF = "polytron_ev_tarif_pln";
+
+    let motorAktif = "fox-r";
+    let teksRingkasanTerakhir = "";
+
+    const selectCharger = document.getElementById("kapasitasCharger");
+    const customAmpereWrap = document.getElementById("customAmpereWrap");
+    const customAmpereInput = document.getElementById("customAmpereInput");
+    const selectSisa = document.getElementById("sisaBaterai");
+    const selectTarget = document.getElementById("targetBaterai");
+    const inputJamMulai = document.getElementById("jamMulai");
+    const selectModeBerkendara = document.getElementById("modeBerkendara");
+    const inputTarifPln = document.getElementById("tarifPln");
+    const errorBox = document.getElementById("errorBox");
+    const resultBox = document.getElementById("resultBox");
+    const footerNote = document.getElementById("footerNote");
+
+    function inisialisasi() {
+      for (let i = 0; i <= 99; i++) {
+        const opt = document.createElement("option");
+        opt.value = i;
+        opt.textContent = `${i}%`;
+        if (i === 20) opt.selected = true;
+        selectSisa.appendChild(opt);
+      }
+
+      for (let i = 1; i <= 100; i++) {
+        const opt = document.createElement("option");
+        opt.value = i;
+        opt.textContent = `${i}%`;
+        if (i === 100) opt.selected = true;
+        selectTarget.appendChild(opt);
+      }
+
+      // Muat tarif terakhir yang pernah disimpan di browser
+      try {
+        const tarifTersimpan = localStorage.getItem(STORAGE_KEY_TARIF);
+        if (tarifTersimpan !== null && tarifTersimpan !== "") {
+          inputTarifPln.value = tarifTersimpan;
+        }
+      } catch (e) {
+        // Abaikan jika akses localStorage dibatasi
+      }
+
+      setJamSekarang(false);
+    }
+
+    function setJamSekarang(hitungUlang) {
+      const sekarang = new Date();
+      const hh = String(sekarang.getHours()).padStart(2, "0");
+      const mm = String(sekarang.getMinutes()).padStart(2, "0");
+      inputJamMulai.value = `${hh}:${mm}`;
+
+      if (hitungUlang) {
+        jikaHasilTampilHitungUlang();
+      }
+    }
+
+    function setTarifPreset(nilai) {
+      inputTarifPln.value = nilai;
+      simpanDanHitungTarif();
+    }
+
+    function simpanDanHitungTarif() {
+      try {
+        localStorage.setItem(STORAGE_KEY_TARIF, inputTarifPln.value);
+      } catch (e) {
+        // Abaikan jika akses localStorage dibatasi
+      }
+      jikaHasilTampilHitungUlang();
+    }
+
+    function ambilAmpereAktif() {
+      if (selectCharger.value === "custom") {
+        return parseFloat(customAmpereInput.value);
+      }
+      return parseFloat(selectCharger.value);
+    }
+
+    function perbaruiCatatanFooter() {
+      const spec = KONFIGURASI_MOTOR[motorAktif];
+      const ampere = ambilAmpereAktif();
+      if (!isNaN(ampere) && ampere > 0) {
+        const menitPerPersen = spec.ampereMenitPerPersen / ampere;
+        const formatRate = Number.isInteger(menitPerPersen)
+          ? menitPerPersen.toString()
+          : menitPerPersen.toFixed(2).replace(/\.?0+$/, "").replace(".", ",");
+        footerNote.textContent = `Charger ${ampere}A: 1% = ${formatRate} menit (Acuan 10A = 2,7 menit)`;
+      } else {
+        footerNote.textContent = `Acuan charger 10A: 1% = 2,7 menit`;
+      }
+    }
+
+    function ubahCharger() {
+      if (selectCharger.value === "custom") {
+        customAmpereWrap.style.display = "block";
+        customAmpereInput.focus();
+      } else {
+        customAmpereWrap.style.display = "none";
+      }
+      perbaruiCatatanFooter();
+      jikaHasilTampilHitungUlang();
+    }
+
+    function pilihMotor(btn) {
+      document.querySelectorAll(".motor-btn").forEach((el) => el.classList.remove("active"));
+      btn.classList.add("active");
+      motorAktif = btn.getAttribute("data-motor");
+      perbaruiCatatanFooter();
+      jikaHasilTampilHitungUlang();
+    }
+
+    function jikaHasilTampilHitungUlang() {
+      if (resultBox.style.display === "block") {
+        hitungPengecasan();
+      }
+    }
+
+    function tampilkanError(pesan) {
+      resultBox.style.display = "none";
+      errorBox.textContent = pesan;
+      errorBox.style.display = "block";
+    }
+
+    function hitungPengecasan() {
+      const ampere = ambilAmpereAktif();
+      const sisa = parseInt(selectSisa.value, 10);
+      const target = parseInt(selectTarget.value, 10);
+      const kmPerPersen = parseFloat(selectModeBerkendara.value);
+      const tarifPln = inputTarifPln.value === "" ? NaN : parseFloat(inputTarifPln.value);
+
+      if (isNaN(ampere) || ampere <= 0) {
+        tampilkanError("Masukkan nilai kapasitas charger (Ampere) yang valid lebih dari 0.");
+        return;
+      }
+
+      if (target <= sisa) {
+        tampilkanError("Target maksimal pengecasan harus lebih besar dari sisa baterai sekarang.");
+        return;
+      }
+
+      if (isNaN(tarifPln) || tarifPln < 0) {
+        tampilkanError("Masukkan tarif listrik PLN yang valid (isi 0 jika pengecasan gratis).");
+        return;
+      }
+
+      if (!inputJamMulai.value) {
+        setJamSekarang(false);
+      }
+
+      errorBox.style.display = "none";
+
+      const spec = KONFIGURASI_MOTOR[motorAktif];
+      const menitPerPersen = spec.ampereMenitPerPersen / ampere;
+      const selisihPersen = target - sisa;
+      const totalMenitDesimal = selisihPersen * menitPerPersen;
+      const totalMenitBulat = Math.round(totalMenitDesimal);
+
+      const jam = Math.floor(totalMenitBulat / 60);
+      const menit = totalMenitBulat % 60;
+
+      // Hitung jam selesai
+      const [mulaiJamStr, mulaiMenitStr] = inputJamMulai.value.split(":");
+      const mulaiTotalMenit = parseInt(mulaiJamStr, 10) * 60 + parseInt(mulaiMenitStr, 10);
+      const selesaiTotalMenit = mulaiTotalMenit + totalMenitBulat;
+      const selisihHari = Math.floor(selesaiTotalMenit / 1440);
+      const selesaiMenitHari = selesaiTotalMenit % 1440;
+
+      const selesaiJam = String(Math.floor(selesaiMenitHari / 60)).padStart(2, "0");
+      const selesaiMenit = String(selesaiMenitHari % 60).padStart(2, "0");
+
+      let labelHari = `Mulai pukul ${inputJamMulai.value}`;
+      let tagHari = "";
+      if (selisihHari === 1) {
+        labelHari = `Besok (Mulai ${inputJamMulai.value})`;
+        tagHari = " (Besok)";
+      } else if (selisihHari > 1) {
+        labelHari = `+${selisihHari} Hari (Mulai ${inputJamMulai.value})`;
+        tagHari = ` (+${selisihHari} Hari)`;
+      }
+
+      // Hitung estimasi jarak tempuh
+      const jarakTarget = Math.round(target * kmPerPersen);
+      const jarakTambah = Math.round(selisihPersen * kmPerPersen);
+
+      // Hitung estimasi daya & biaya listrik
+      const totalKwh = selisihPersen * spec.kwhPlnPerPersen;
+      const totalBiaya = Math.round(totalKwh * tarifPln);
+
+      const formatRate = Number.isInteger(menitPerPersen)
+        ? menitPerPersen.toString()
+        : menitPerPersen.toFixed(2).replace(/\.?0+$/, "").replace(".", ",");
+
+      document.getElementById("resultMotorTitle").textContent = `${spec.nama} • Charger ${ampere}A`;
+      document.getElementById("hasilWaktu").textContent = `${jam} Jam ${menit} Menit`;
+      document.getElementById("hasilDetail").textContent =
+        `Dari ${sisa}% ke ${target}% (+${selisihPersen}%) • Kecepatan ${formatRate} mnt/1%`;
+
+      document.getElementById("hasilJamSelesai").textContent = `${selesaiJam}:${selesaiMenit}`;
+      document.getElementById("hasilKetHari").textContent = labelHari;
+
+      document.getElementById("hasilJarakTarget").textContent = `±${jarakTarget} km`;
+      document.getElementById("hasilJarakTambah").textContent = `Bertambah +${jarakTambah} km`;
+
+      document.getElementById("hasilKetTarif").textContent =
+        `Asumsi baterai 3,74 kWh • Tarif Rp ${tarifPln.toLocaleString("id-ID")}/kWh`;
+      document.getElementById("hasilBiaya").textContent = `Rp ${totalBiaya.toLocaleString("id-ID")}`;
+      document.getElementById("hasilKwh").textContent = `+${totalKwh.toFixed(2).replace(".", ",")} kWh`;
+
+      teksRingkasanTerakhir =
+        `*Estimasi Cas ${spec.nama}*\n` +
+        `• Charger: ${ampere}A (${formatRate} menit/1%)\n` +
+        `• Baterai: ${sisa}% → ${target}% (+${selisihPersen}%)\n` +
+        `• Durasi: *${jam} Jam ${menit} Menit*\n` +
+        `• Selesai: Pukul *${selesaiJam}:${selesaiMenit}*${tagHari}\n` +
+        `• Est. Jarak: ±${jarakTarget} km (+${jarakTambah} km)\n` +
+        `• Est. Listrik: +${totalKwh.toFixed(2).replace(".", ",")} kWh (~Rp ${totalBiaya.toLocaleString("id-ID")} @ Rp ${tarifPln.toLocaleString("id-ID")}/kWh)`;
+
+      resultBox.style.display = "block";
+      perbaruiCatatanFooter();
+    }
+
+    function salinRingkasan() {
+      if (!teksRingkasanTerakhir) return;
+      navigator.clipboard.writeText(teksRingkasanTerakhir).then(() => {
+        const btn = document.getElementById("btnCopy");
+        const isiAsli = btn.innerHTML;
+        btn.style.borderColor = "#10b981";
+        btn.style.color = "#10b981";
+        btn.textContent = "✓ Ringkasan Berhasil Disalin";
+        setTimeout(() => {
+          btn.style.borderColor = "";
+          btn.style.color = "";
+          btn.innerHTML = isiAsli;
+        }, 2000);
+      });
+    }
+
+    inisialisasi();
+  </script>
+</body>
+</html>
